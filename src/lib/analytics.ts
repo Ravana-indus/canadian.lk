@@ -14,7 +14,7 @@ declare global {
     interface Window {
         fbq?: Pixel;
         _fbq?: Pixel;
-        ttq?: { page: () => void; revokeConsent: () => void; grantConsent: () => void };
+        ttq?: { track: (name: string, data: {event_id: string}) => void; page: () => void; revokeConsent: () => void; grantConsent: () => void };
     }
 }
 
@@ -124,7 +124,7 @@ export function trackPage(path: string) {
     }
 }
 
-type EventName = 'application_started' | 'application_submitted' | 'whatsapp_clicked';
+type EventName = 'application_started' | 'application_submitted' | 'whatsapp_clicked' | 'calculator_used' | 'assessment_step_completed' | 'enquiry_submitted';
 export function trackEvent(name: EventName) {
     const path = location.pathname;
     const currentRevision = revision;

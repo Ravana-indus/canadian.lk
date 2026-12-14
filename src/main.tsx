@@ -4,6 +4,9 @@ import { HelmetProvider } from 'react-helmet-async'
 import './index.css'
 import App from './App.tsx'
 
+// Replace the HTML fallback metadata with the current route's tags.
+document.head.querySelectorAll('[data-rh="true"]').forEach(tag => tag.remove())
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HelmetProvider>

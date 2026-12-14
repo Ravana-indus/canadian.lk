@@ -2,6 +2,19 @@
 <html lang="en">
 
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    if (location.pathname === '/') {
+      const hero = document.createElement('link');
+      hero.rel = 'preload';
+      hero.as = 'image';
+      hero.fetchPriority = 'high';
+      hero.imageSrcset = '/images/glass/flight-sm.webp 760w, /images/glass/flight.webp 1402w';
+      hero.imageSizes = '(max-width: 700px) 82vw, 48vw';
+      document.head.appendChild(hero);
+    }
+  </script>
   <!-- Google Tag Manager loads only after advertising consent. -->
   <script>
     (function () {
@@ -29,59 +42,34 @@
     })();
   </script>
 
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+
+  <link rel="preload" href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-  <!-- Primary SEO Meta Tags -->
-  <title>Canadian.lk | Study in Canada from Sri Lanka — Admissions, Loans & Visa</title>
-  <meta name="description"
-    content="Canadian.lk connects Sri Lankan students with verified Canadian partners for university admissions, student loans up to CAD $65,000, and expert visa support. Start your Canada journey today." />
-  <meta name="keywords"
-    content="study in Canada, Sri Lanka Canada, Canadian university admissions, student loan Canada, PGWP, Canada visa Sri Lanka, Canadian.lk, study abroad Sri Lanka" />
+  <title data-rh="true">Study in Canada &amp; Canadian visas from Sri Lanka | Canadian.lk</title>
+  <meta data-rh="true" name="description" content="Explore Canadian admissions, tuition financing through Passage, lawyer-reviewed study permits and visitor visas with our team in Sri Lanka." />
   <meta name="author" content="Canadian.lk" />
-  <meta name="robots" content="index, follow" />
-
-  <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://www.canadian.lk/" />
-  <meta property="og:title" content="Canadian.lk | Study in Canada from Sri Lanka" />
-  <meta property="og:description"
-    content="Your trusted pathway to Canadian education. University admissions, student loans up to CAD $65,000, and visa guidance — all from Colombo." />
-  <meta property="og:image" content="https://www.canadian.lk/og-image.png" />
+  <meta data-rh="true" property="og:url" content="https://www.canadian.lk/" />
+  <meta data-rh="true" property="og:title" content="Canadian.lk | Canadian education and visas from Sri Lanka" />
+  <meta data-rh="true" property="og:description" content="Study in Canada, estimate tuition financing or plan a visit with Canadian.lk." />
+  <meta property="og:image" content="https://www.canadian.lk/images/glass/flight.webp" />
   <meta property="og:site_name" content="Canadian.lk" />
   <meta property="og:locale" content="en_LK" />
-
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:url" content="https://www.canadian.lk/" />
-  <meta name="twitter:title" content="Canadian.lk | Study in Canada from Sri Lanka" />
-  <meta name="twitter:description"
-    content="Your trusted pathway to Canadian education. University admissions, student loans up to CAD $65,000, and visa guidance." />
-  <meta name="twitter:image" content="https://www.canadian.lk/og-image.png" />
-
-  <!-- Theme Color -->
-  <meta name="theme-color" content="#C41E3A" />
-  <meta name="msapplication-TileColor" content="#C41E3A" />
-
-  <!-- Google Fonts: Playfair Display & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
+  <meta name="theme-color" content="#ffffff" />
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "EducationalOrganization",
+      "@type": "Organization",
       "name": "Canadian.lk",
       "url": "https://www.canadian.lk",
       "logo": "https://www.canadian.lk/favicon.svg",
-      "description": "Canadian.lk connects Sri Lankan students with verified Canadian partners for university admissions, student loans, and visa support.",
+      "description": "Canadian education, tuition financing support, study permit and visitor visa coordination in Sri Lanka.",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Colombo",

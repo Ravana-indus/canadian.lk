@@ -1,144 +1,165 @@
-import { useState } from 'react';
-import { Calculator, Info, CalendarDays, RefreshCw } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Action } from './Kit';
+import { trackEvent } from '../lib/analytics';
+import { estimateLoan } from '../lib/loan';
 
 export default function LoanCalculator() {
-    const [programDuration, setProgramDuration] = useState<1 | 2>(1);
-
-    // Constants based on given data
-    const CAD_TO_LKR_RATE = 215; // Estimated exchange rate for estimation
-    const BASE_TUITION_1YR = 19370.78;
-    const BASE_UPFRONT_1YR = 4800.00;
-    const BASE_MONTHLY_1YR = 409.64;
-    const INTEREST_RATE = 11.95;
-    const LOAN_TERM_MONTHS = 48;
-
-    // Derived values
-    const totalTuition = BASE_TUITION_1YR * programDuration;
-    const upfrontPayment = BASE_UPFRONT_1YR * programDuration;
-    const monthlyPayment = BASE_MONTHLY_1YR * programDuration;
-
-    const formatCAD = (amount: number) => {
-        return new Intl.NumberFormat('en-CA', {
-            style: 'currency',
-            currency: 'CAD',
-            maximumFractionDigits: 0,
-        }).format(amount).replace('CA$', 'C$');
-    };
-
-    const formatLKR = (amountCAD: number) => {
-        return new Intl.NumberFormat('en-LK', {
-            style: 'currency',
-            currency: 'LKR',
-            maximumFractionDigits: 0,
-        }).format(amountCAD * CAD_TO_LKR_RATE).replace('LKR', 'Rs.');
-    };
-
-    return (
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden w-full max-w-2xl mx-auto my-12">
-            {/* Header */}
-            <div className="bg-primary px-6 py-5 text-white flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                    <Calculator size={24} className="text-cta" />
-                    <h3 className="font-serif font-bold text-xl">Educational Loan Estimator</h3>
-                </div>
-                <div className="text-sm font-medium text-white bg-black/40 px-3 py-1 rounded-full border border-white/30">
-                    Est. Rate: 1 CAD ≈ {CAD_TO_LKR_RATE} LKR
-                </div>
+  const [amount, setAmount] = useState('40000');
+  const [rate, setRate] = useState('215');
+  const used = useRef(false);
+  const total = Number(amount);
+  const { loan, balance } = estimateLoan(total);
+  const valid = total >= 1000 && total <= 250000 && Number.isInteger(total);
+  const validRate = Number(rate) > 0 && Number(rate) <= 10000;
+  const format = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return (
+    <section className="paper" id="calculator">
+      <div className="wrap split space">
+        <div>
+          <div className="eyebrow">Student loans through Passage</div>
+          <h2>Who pays what?</h2>
+          <p>
+            Enter your full tuition. See how much you could borrow and how much your family would need to cover.
+          </p>
+          <div
+            className="funding-gauge"
+            role="img"
+            aria-label={
+              valid
+                ? 'Estimated loan covers up to ' + Math.floor((100 * loan) / total) + '% of tuition'
+                : 'Enter your tuition to estimate financing'
+            }
+          >
+            <svg viewBox="0 0 300 300" aria-hidden="true">
+              <defs>
+                <linearGradient id="chrome" x1="0" y1="0" x2="1" y2=".75">
+                  <stop stopColor="#646872" />
+                  <stop offset=".13" stopColor="#dadde3" />
+                  <stop offset=".23" stopColor="white" />
+                  <stop offset=".26" stopColor="#aaaeb7" />
+                  <stop offset=".36" stopColor="#e8eaed" />
+                  <stop offset=".51" stopColor="#a4a8b0" />
+                  <stop offset=".52" stopColor="#fff" />
+                  <stop offset=".76" stopColor="#a3a5ac" />
+                  <stop offset="1" stopColor="#e9ebf0" />
+                </linearGradient>
+                <linearGradient id="ruby" x1=".8" y1="0" x2=".1" y2="1">
+                  <stop stopColor="#930006" />
+                  <stop offset=".14" stopColor="#ff3441" />
+                  <stop offset=".31" stopColor="#bf0011" />
+                  <stop offset=".52" stopColor="#fc0b1d" />
+                  <stop offset=".77" stopColor="#a90005" />
+                  <stop offset=".96" stopColor="#ff3641" />
+                </linearGradient>
+                <radialGradient id="bevel">
+                  <stop offset=".78" stopColor="#000" stopOpacity=".25" />
+                  <stop offset=".8" stopColor="#fff" stopOpacity=".5" />
+                  <stop offset=".82" stopColor="#000" stopOpacity=".08" />
+                  <stop offset=".9" stopColor="#fff" stopOpacity=".05" />
+                  <stop offset=".96" stopColor="#fff" stopOpacity=".32" />
+                  <stop offset="1" stopColor="#000" stopOpacity=".18" />
+                </radialGradient>
+              </defs>
+              <g fill="none" strokeWidth="32">
+                <circle cx="150" cy="150" r="127" stroke="url(#chrome)" />
+                <circle
+                  cx="150"
+                  cy="150"
+                  r="127"
+                  stroke="url(#ruby)"
+                  pathLength="100"
+                  transform="rotate(-90 150 150)"
+                  strokeDasharray={(valid ? (100 * loan) / total : 0) + ' 100'}
+                />
+              </g>
+              <circle
+                cx="150"
+                cy="150"
+                r="143"
+                fill="url(#bevel)"
+                style={{ maskImage: 'radial-gradient(circle,transparent 51.9%,black 52.5%)' }}
+              />
+            </svg>
+            <div>
+              <small>Up to</small>
+              <strong>{valid ? Math.floor((100 * loan) / total) + '%' : '—'}</strong>
+              <small>financed</small>
             </div>
-
-            <div className="p-6 md:p-8">
-                {/* Toggle */}
-                <div className="flex flex-col sm:flex-row items-center justify-between mb-8 gap-4">
-                    <p className="font-medium text-secondary">Select Program Duration:</p>
-                    <div className="flex bg-gray-100 p-1 rounded-xl">
-                        <button
-                            onClick={() => setProgramDuration(1)}
-                            className={`px-6 py-2 rounded-lg font-bold text-sm transition-all ${programDuration === 1 ? 'bg-white shadow-sm text-primary border border-gray-200' : 'text-slate-700 hover:text-slate-950'}`}
-                        >
-                            1-Year Program
-                        </button>
-                        <button
-                            onClick={() => setProgramDuration(2)}
-                            className={`px-6 py-2 rounded-lg font-bold text-sm transition-all ${programDuration === 2 ? 'bg-white shadow-sm text-primary border border-gray-200' : 'text-slate-700 hover:text-slate-950'}`}
-                        >
-                            2-Year Program
-                        </button>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                    {/* Est Total Tuition / Loan Amount */}
-                    <div className="bg-blue-50/50 p-5 rounded-xl border border-blue-100">
-                        <div className="flex justify-between items-start mb-2">
-                            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Est. Tuition (Loan Amount)</p>
-                            <Info size={14} className="text-primary/50" />
-                        </div>
-                        <p className="text-3xl font-serif font-bold text-primary mb-1">{formatCAD(totalTuition)}</p>
-                        <p className="text-sm font-medium text-gray-500">~ {formatLKR(totalTuition)}</p>
-                        <p className="text-xs text-secondary mt-3 opacity-80 leading-relaxed">
-                            Sent directly to the Canadian institution.
-                        </p>
-                    </div>
-
-                    {/* Loan Details */}
-                    <div className="bg-gray-50 p-5 rounded-xl border border-gray-200 flex flex-col justify-center space-y-4">
-                        <div className="flex justify-between items-center border-b border-gray-200/60 pb-3">
-                            <span className="text-sm text-gray-500 font-medium">Interest Rate (Fixed APR)</span>
-                            <span className="text-sm font-bold text-primary">{INTEREST_RATE}%</span>
-                        </div>
-                        <div className="flex justify-between items-center border-b border-gray-200/60 pb-3">
-                            <span className="text-sm text-gray-500 font-medium">Prepayment Penalty</span>
-                            <span className="text-sm font-bold text-primary">No</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                            <span className="text-sm text-gray-500 font-medium">Payment Term</span>
-                            <span className="text-sm font-bold text-primary">{LOAN_TERM_MONTHS} Months</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* What you need to pay row */}
-                <div className="relative border-t border-gray-100 pt-8 mt-4">
-                    <h3 className="absolute -top-3 left-6 bg-white px-3 font-bold text-primary text-sm flex items-center tracking-tight">
-                        What you need to pay
-                    </h3>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        {/* Upfront */}
-                        <div className="relative">
-                            <div className="flex items-center space-x-2 mb-2">
-                                <RefreshCw size={16} className="text-cta" />
-                                <p className="font-bold text-gray-800">Upfront Collateral</p>
-                            </div>
-                            <p className="text-4xl font-serif font-bold text-primary mb-1">{formatCAD(upfrontPayment)}</p>
-                            <p className="text-sm font-medium text-gray-500 mb-3">~ {formatLKR(upfrontPayment)}</p>
-                            <p className="text-xs text-secondary leading-relaxed">Required after loan approval to secure your funding layout.</p>
-                        </div>
-
-                        {/* Monthly */}
-                        <div className="relative">
-                            <div className="flex items-center space-x-2 mb-2">
-                                <CalendarDays size={16} className="text-cta" />
-                                <p className="font-bold text-gray-800">Monthly Repayment</p>
-                            </div>
-                            <div className="flex items-baseline space-x-2 mb-1">
-                                <p className="text-4xl font-serif font-bold text-primary">{formatCAD(monthlyPayment)}</p>
-                                <span className="text-sm text-gray-500 font-medium">/mo</span>
-                            </div>
-                            <p className="text-sm font-medium text-gray-500 mb-3">~ {formatLKR(monthlyPayment)} /mo</p>
-                            <p className="text-xs text-secondary leading-relaxed">Repayment calculated over the standard {LOAN_TERM_MONTHS}-month term schedule.</p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Disclaimer */}
-                <div className="mt-8 bg-gray-50 p-4 rounded-lg flex items-start space-x-3 border border-gray-100">
-                    <Info size={16} className="text-gray-400 mt-0.5 flex-shrink-0" />
-                    <p className="text-xs text-gray-500 leading-relaxed">
-                        <strong>Payment Terms:</strong> Upfront required collateral may increase depending on your final partner bank loan approval term and financial profile. As a result, the monthly payment may decrease. All LKR values are approximations based on current estimated exchange rates and are subject to market fluctuations.
-                    </p>
-                </div>
-            </div>
+          </div>
         </div>
-    );
+        <div
+          className="calculator"
+          onChange={() => {
+            if (!used.current) {
+              used.current = true;
+              trackEvent('calculator_used');
+            }
+          }}
+        >
+          <label>
+            Total program tuition (CAD)
+            <input
+              type="number"
+              inputMode="numeric"
+              min="1000"
+              max="250000"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              aria-invalid={!valid}
+            />
+          </label>
+          <input
+            type="range"
+            aria-label="Adjust tuition in Canadian dollars"
+            min="1000"
+            max="250000"
+            step="500"
+            value={total}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+          <div aria-live="polite">
+            {valid ? (
+              <>
+                {[
+                  [loan, 'Potential loan'],
+                  [balance, 'Your share'],
+                ].map(([n, label]) => (
+                  <div className="estimate" key={label}>
+                    <span>{label}</span>
+                    <strong>
+                      CAD {format(+n)}
+                      {validRate && <small>≈ LKR {format(Math.round(+n * +rate))}</small>}
+                    </strong>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <p role="alert">Enter a whole amount between CAD 1,000 and 250,000.</p>
+            )}
+          </div>
+          <label className="exchange">
+            Example rate · 1 CAD in LKR
+            <input
+              type="number"
+              min="0.01"
+              max="10000"
+              step="0.01"
+              inputMode="decimal"
+              value={rate}
+              onChange={(e) => setRate(e.target.value)}
+              aria-invalid={!validRate}
+            />
+          </label>
+          <small>
+            {validRate
+              ? 'Illustration only. Subject to approval and a CAD 65,000 cap. Budget separately for deposits, interest, living costs and travel.'
+              : 'Enter a rate between 0.01 and 10,000 to see LKR values.'}
+          </small>
+          <Action secondary to="/apply?pathway=Student%20Loans">
+            Request a financing assessment
+          </Action>
+        </div>
+      </div>
+    </section>
+  );
 }
